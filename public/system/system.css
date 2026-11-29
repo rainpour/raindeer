@@ -475,10 +475,12 @@ h2 {
   }
 }
 
-/* Each dial is a card of its seconds or minutes or hours spread evenly down the same height. */
+/* Each dial is a card of its seconds or minutes or hours spread evenly down the same height. It scrolls across when a
+   mark has more pills than fit. */
 .dial {
   --neon: #22d3ee;
   margin: 0;
+  overflow-x: auto;
   border: var(--system-border);
   border-radius: var(--system-radius);
   background-color: var(--pico-card-background-color);
@@ -509,6 +511,8 @@ h2 {
     display: flex;
     align-items: center;
     gap: 0.4rem;
+    min-width: 100%;
+    width: max-content;
     min-height: 0;
     margin: 0;
     border-top: 1px solid color-mix(in srgb, var(--pico-muted-border-color) 40%, transparent);
@@ -523,14 +527,14 @@ h2 {
     text-align: right;
   }
 
-  /* What runs on that mark as a glowing pill whose tooltip says how often and how its turn went. It's green once it ran
-     and red if it failed and blue if it was skipped. Its names cut off inside it so the tooltip isn't cut off too. */
+  /* What runs on that mark as a glowing pill whose tooltip says how often and how its turn went. It's green once it ran,
+     grey if it had nothing to do, red if it failed and blue if it was skipped. */
   .observer {
     --pill: var(--neon);
     display: flex;
+    flex: none;
     align-items: center;
     gap: 0.3rem;
-    min-width: 0;
     padding: 0 0.45rem;
     border: 0;
     border-radius: 999px;
@@ -540,6 +544,7 @@ h2 {
     line-height: 1.4;
 
     &[data-status="ran"] { --pill: #22c55e; }
+    &[data-status="idle"] { --pill: #9ca3af; }
     &[data-status="failed"] { --pill: #ef4444; }
     &[data-status="skipped"] { --pill: #3b82f6; }
 

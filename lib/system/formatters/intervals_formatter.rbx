@@ -1,18 +1,20 @@
 # frozen_string_literal: true
 
-# Each interval the app observes on dials of seconds and minutes and hours and days on every mark its turns start. A neon
-# line steps down each dial with the server's clock and each mark's pill shows how its turn went.
+# What observes each interval the app observes on dials of seconds and minutes and hours and days on every mark its turns
+# start, a pill each. A neon line steps down each dial with the server's clock and each pill shows how its turn went.
 class IntervalsFormatter < LowNode
-  Schedule = Data.define(:interval, :observers, :every, :index)
+  # One observer of an interval, by its object and name.
+  Schedule = Data.define(:interval, :object, :name, :every, :index)
   # A schedule on one mark with how its turn there went.
-  Pill = Data.define(:key, :observers, :status, :tip)
+  Pill = Data.define(:key, :name, :status, :tip)
   Mark = Data.define(:label, :pills)
 
   UNITS = { 'day' => 86_400, 'hour' => 3600, 'minute' => 60, 'second' => 1 }.freeze
   WEEKDAYS = %w[Mon Tue Wed Thu Fri Sat Sun].freeze
   # The epoch began on a Thursday so weeks start 4 days after it on a Monday.
   MONDAY = 4 * 86_400
-  OUTCOMES = { running: 'Running', ran: 'Ran', failed: 'Failed', skipped: 'Skipped', nil => 'Not run' }.freeze
+  OUTCOMES = { running: 'Running', ran: 'Ran', idle: 'Nothing to do', failed: 'Failed', skipped: 'Skipped',
+               nil => 'Not run' }.freeze
 
   # The seconds in this minute or minutes in this hour or hours in this day or days in this week with what starts a turn
   # on each.
@@ -35,8 +37,8 @@ class IntervalsFormatter < LowNode
     private
 
     def pill_of(schedule, label, time, now)
-      outcome = schedule.interval.outcome_at(time, now:)
-      Pill.new(key: "#{unit}-#{label}-#{schedule.index}", observers: schedule.observers, status: outcome.to_s,
+      outcome = schedule.interval.outcome_at(time, schedule.object, now:)
+      Pill.new(key: "#{unit}-#{label}-#{schedule.index}", name: schedule.name, status: outcome.to_s,
                tip: "#{schedule.every} · #{OUTCOMES[outcome]}")
     end
 
@@ -59,9 +61,9 @@ class IntervalsFormatter < LowNode
   # Every dial now or none when nothing observes an interval.
   def self.dials(now)
     intervals = Observers::Keys.keys.keys.grep(Low::Loop::Interval)
-    schedules = intervals.each_with_index.map do |interval, index|
-      Schedule.new(interval:, observers: Observers[interval].map { |observer| observer.object.to_s }.join(', '),
-                   every: every(interval), index:)
+    observed = intervals.flat_map { |interval| Observers[interval].map { |observer| [interval, observer.object] } }
+    schedules = observed.each_with_index.map do |(interval, object), index|
+      Schedule.new(interval:, object:, name: object.to_s, every: every(interval), index:)
     end
     return [] if schedules.empty?
 
@@ -105,7 +107,7 @@ class IntervalsFormatter < LowNode
                 <li>
                   <span class="mark">{mark.label}</span>
                   <{ for: pill in: mark.pills }>
-                    <span class="observer" data-pill="{pill.key}" data-status="{pill.status}" data-tooltip="{pill.tip}"><span class="name">{pill.observers}</span><span class="spinner"></span></span>
+                    <span class="observer" data-pill="{pill.key}" data-status="{pill.status}" data-tooltip="{pill.tip}"><span class="name">{pill.name}</span><span class="spinner"></span></span>
                   <{ :for }>
                 </li>
               <{ :for }>

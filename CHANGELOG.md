@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- The intervals on `/system` show a pill for each node that observes one, rather than one for all of them, so each shows how its own turn went. A pill is grey when its node had nothing to do, by returning `Interval::IDLE`, and a dial scrolls across when a mark's pills don't fit
+- Needs LowLoop 0.8.21 and LowNode 0.5.18
+
 ## 1.0.63
 
 ### Added
