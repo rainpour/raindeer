@@ -54,6 +54,19 @@ RSpec.describe Rain::Site do
       expect(described_class.from_request(request('levain.fr', accept_language: 'en-US,en;q=0.8'), site:).language).to eq('fr')
     end
 
+    # The language of a request to a host with a cookie and an Accept-Language.
+    def chosen(host, cookie, accept_language = 'en-US')
+      described_class.from_request(request(host, cookie:, accept_language:), site: Rain::Site.from_request(request(host))).language
+    end
+
+    it 'takes the language the visitor chose by their locale cookie, over the site and their browser' do
+      allow(Antlers::Translations).to receive(:locales).and_return(['en-US'])
+
+      expect([chosen('levain.fr', 'a=1; locale=en-US'), chosen('sourdough.com', 'locale=en-AU'), chosen('levain.fr', 'locale=FR', 'de'),
+              chosen('sourdough.com', 'locale=xx', 'en-US'), chosen('sourdough.com', 'locales=en-AU')])
+        .to eq(%w[en-US en fr en-US en-US])
+    end
+
     it "takes the site's language without a translation for the visitor's" do
       allow(Antlers::Translations).to receive(:locales).and_return([])
       site = Rain::Site.from_request(request('levain.fr'))
