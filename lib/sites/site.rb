@@ -39,7 +39,8 @@ module Rain
     def self.configured
       return {} unless Providers.providers.key?('rain.config')
 
-      sites = Providers['rain.config'].sites
+      # Read by its key, as the config is an OpenStruct, and one without sites would make an array for each missing method.
+      sites = Providers['rain.config'][:sites]
       configured_from, configured = @configured
       return configured if configured && configured_from.equal?(sites)
 

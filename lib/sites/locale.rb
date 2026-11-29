@@ -15,11 +15,18 @@ module Rain
       region = site.region || cloudflare_country(request)
       language = chosen_language(request, site:)
       language ||= site.language if site.fixed_language?
-      return new(language:, region:) if language
+      return of(language, region) if language
 
       accept_language = RequestHeader.joined(request, 'accept-language')
       language = Translations.negotiate(accept_language: (accept_language unless accept_language&.strip&.empty?), default: site.language)
-      new(language:, region:)
+      of(language, region)
+    end
+
+    # A locale is a value, so each one is made once rather than for every request. There are only so many, as its
+    # language is one there's a translation for or a site's, and its region is a site's or a two letter country code.
+    def self.of(language, region)
+      @locales ||= {}
+      (@locales[language] ||= {})[region] ||= new(language:, region:)
     end
 
     # The language a visitor chose, by their locale cookie, when it's the site's own or one there's a translation for, like
@@ -34,7 +41,10 @@ module Rain
 
     # A cookie's value, from the Cookie header, which HTTP/2 can send as more than one.
     def self.cookie(request, name)
-      pair = RequestHeader.joined(request, 'cookie').to_s.split(/[;,]\s*/).find { |each| each.start_with?("#{name}=") }
+      cookies = RequestHeader.joined(request, 'cookie')
+      return if cookies.nil?
+
+      pair = cookies.split(/[;,]\s*/).find { |each| each.start_with?("#{name}=") }
       pair&.delete_prefix("#{name}=")
     end
 

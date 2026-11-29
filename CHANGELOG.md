@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Changed
+
+- A parent route's side_effect that no node handles is left out as the route is matched, so its event is never made, rather than made and skipped
+- A route event's actions, like `[:render, :get]`, are made once rather than for each request
+- A site reads `sites` from the config by its key, so a config without sites doesn't make an array on each request
+- A locale is made once for each language and region, and the locale cookie isn't looked for when there's no Cookie header
+- Requires Providers 0.6.4, LowEvent 0.8.13 and LowNode 0.5.19
+
 ## 1.0.64
 
 ### Changed
