@@ -1,7 +1,7 @@
 PATH
   remote: ../antlers
   specs:
-    antlers (1.5.12)
+    antlers (1.5.13)
       lowkey (>= 0.7.0)
       plugs
 
@@ -15,6 +15,15 @@ PATH
   remote: ../expressions
   specs:
     expressions (0.4.0)
+
+PATH
+  remote: ../lowdata
+  specs:
+    lowdata (0.4.4)
+      expressions (~> 0.4)
+      lowevent (~> 0.8, >= 0.8.6)
+      lowtype (~> 1.6)
+      sequel (~> 5.0)
 
 PATH
   remote: ../lowevent
@@ -34,7 +43,7 @@ PATH
 PATH
   remote: ../lowloop
   specs:
-    lowloop (0.8.19)
+    lowloop (0.8.21)
       async
       async-http
       io-stream
@@ -47,7 +56,7 @@ PATH
 PATH
   remote: ../lownode
   specs:
-    lownode (0.5.17)
+    lownode (0.5.18)
       antlers (~> 1.5, >= 1.5.3)
       lowevent
       lowtype (~> 1.6)
@@ -104,7 +113,7 @@ PATH
 PATH
   remote: .
   specs:
-    raindeer (1.0.63)
+    raindeer (1.0.64)
       antlers (~> 1.5, >= 1.5.12)
       dirload (~> 0.7, >= 0.7.1)
       expressions (~> 0.4)
@@ -112,8 +121,8 @@ PATH
       lowdata (~> 0.4, >= 0.4.4)
       lowevent (~> 0.8, >= 0.8.12)
       lowkey (~> 0.7, >= 0.7.5)
-      lowloop (~> 0.8, >= 0.8.19)
-      lownode (~> 0.5, >= 0.5.17)
+      lowloop (~> 0.8, >= 0.8.21)
+      lownode (~> 0.5, >= 0.5.18)
       lowtype (>= 1.7.3)
       observers (~> 1.1, >= 1.1.5)
       ostruct
@@ -190,11 +199,6 @@ GEM
       rb-fsevent (~> 0.10, >= 0.10.3)
       rb-inotify (~> 0.9, >= 0.9.10)
     logger (1.7.0)
-    lowdata (0.4.4)
-      expressions (~> 0.4)
-      lowevent (~> 0.8, >= 0.8.6)
-      lowtype (~> 1.6)
-      sequel (~> 5.0)
     openssl (4.0.2)
     ostruct (0.6.3)
     paint (2.3.0)
@@ -297,7 +301,7 @@ DEPENDENCIES
   dirload!
   expressions!
   irb
-  lowdata
+  lowdata!
   lowevent!
   lowkey!
   lowloop!
@@ -316,7 +320,7 @@ DEPENDENCIES
   trees!
 
 CHECKSUMS
-  antlers (1.5.12)
+  antlers (1.5.13)
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   async (2.46.0) sha256=34f984733dbf63a997376346451ec995e858cacc3105e86ccfeaf8877b4f490b
   async-http (0.105.0) sha256=55191969d5cf61be5fbc2e0aadd51d77085318ba192a5ff5e12e3aba0826906a
@@ -358,11 +362,11 @@ CHECKSUMS
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
   listen (3.10.1) sha256=4c3f32855657f348747da4dd2372ff3790d90a6b1d3e4f21a3706adb2d04783c
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
-  lowdata (0.4.4) sha256=b9da740081f8fe5a4707fc8b8e810c1be33cbb57d20daaeceaab9f261f84d64d
+  lowdata (0.4.4)
   lowevent (0.8.12)
   lowkey (0.7.5)
-  lowloop (0.8.19)
-  lownode (0.5.17)
+  lowloop (0.8.21)
+  lownode (0.5.18)
   lowtype (1.7.3)
   observers (1.1.5)
   openssl (4.0.2) sha256=1037ad2868ae58df9ad917891c0c0f9815a1172f6846d4bcdd508e4c2ee747c2
@@ -389,7 +393,7 @@ CHECKSUMS
   providers (0.6.3)
   racc (1.8.1) sha256=4a7f6929691dbec8b5209a0b373bc2614882b55fc5d2e447a21aaa691303d62f
   rainbow (3.1.1) sha256=039491aa3a89f42efa1d6dec2fc4e62ede96eb6acd95e52f1ad581182b79bc6a
-  raindeer (1.0.63)
+  raindeer (1.0.64)
   raindown (0.25.4)
   rake (13.4.2) sha256=cb825b2bd5f1f8e91ca37bddb4b9aaf345551b4731da62949be002fa89283701
   rb-fsevent (0.11.2) sha256=43900b972e7301d6570f64b850a5aa67833ee7d87b458ee92805d56b7318aefe
