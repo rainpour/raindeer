@@ -6,10 +6,26 @@ require 'yaml'
 module Rain
   # Loads config/translations.yaml into Antlers and picks a request's locale from its Accept-Language header.
   # The "source_locale" config option is the language templates are written in, used when no other language is requested.
+  # A node translates with it too, as Translations, so only this module knows the template engine does the translating.
   module Translations
     DEFAULT_SOURCE_LOCALE = 'en'
 
     module_function
+
+    # A string or symbol in the request's locale, like Rezepte for "Recipes" in German, or as it is without a translation.
+    def translate(value, locale: self.locale)
+      Antlers::Translations.translate(value, locale:)
+    end
+
+    # The request's locale, like en-US, or nil outside a request.
+    def locale
+      Antlers::Translations.locale
+    end
+
+    # The locales there are translations for, like en-US and de.
+    def locales
+      Antlers::Translations.locales
+    end
 
     def load(file_path = File.expand_path('config/translations.yaml', Dir.pwd), source_locale: nil)
       @source_locale = (source_locale || DEFAULT_SOURCE_LOCALE).to_s

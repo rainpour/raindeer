@@ -83,4 +83,22 @@ RSpec.describe Rain::Translations do
       end
     end
   end
+
+  describe '.translate' do
+    before { Antlers::Translations.load({ 'symbols' => { 'app_name' => 'Raindeer' }, 'de' => { 'Recipes' => 'Rezepte' } }) }
+    after { Antlers::Translations.load({}) }
+
+    it "translates into the request's locale, which it reads, and lists the locales there are" do
+      result = Antlers::Translations.with_locale('de') { [described_class.translate('Recipes'), described_class.locale] }
+
+      expect([*result, described_class.translate('Recipes'), described_class.translate(:app_name), described_class.locales])
+        .to eq(['Rezepte', 'de', 'Recipes', 'Raindeer', ['de']])
+    end
+
+    it "is a node's Translations" do
+      require_relative '../../../lib/raindeer/integrations'
+
+      expect(LowNode::Translations).to be(described_class)
+    end
+  end
 end
