@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.0.62
+
+### Added
+
+- A visitor's `locale` cookie, like `locale=en-US`, chooses their locale over the site's and their browser's, when it's the site's own or one there's a translation for, so an app can offer a language menu. `Rain::LOCALE_COOKIE` names it
+
 ## 1.0.61
 
 ### Changed
