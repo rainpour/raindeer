@@ -50,10 +50,12 @@ module Rain
     end
 
     def request(event: RequestEvent)
-      locale = Rain::Locale.from_request(event.request, site: Rain::Site.from_request(event.request)).language
+      site = Rain::Site.from_request(event.request)
+      locale = Rain::Locale.from_request(event.request, site:).language
 
-      response_event = Antlers::Translations.with_locale(locale) do
-        respond(request: event.request)
+      # Cached components are kept apart by site, as each links back to its own and can show other things.
+      response_event = Antlers::ComponentCache.with_context(site.host) do
+        Antlers::Translations.with_locale(locale) { respond(request: event.request) }
       end
       language_headers(response: response_event.response, locale:) if response_event.is_a?(ResponseEvent)
 
