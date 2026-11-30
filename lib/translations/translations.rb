@@ -29,9 +29,25 @@ module Rain
 
     def load(file_path = File.expand_path('config/translations.yaml', Dir.pwd), source_locale: nil)
       @source_locale = (source_locale || DEFAULT_SOURCE_LOCALE).to_s
+      @loaded = nil
       return unless File.exist?(file_path)
 
-      Antlers::Translations.load(YAML.safe_load_file(file_path))
+      @loaded = YAML.safe_load_file(file_path)
+      Antlers::Translations.load(@loaded)
+    end
+
+    # Layers overrides onto the loaded file's symbols and reloads so {:name} shows the override. Each call starts from
+    # the file again so an override left out goes back to the file's text. Overrides last until the next load.
+    def override_symbols(overrides)
+      return unless @loaded
+
+      symbols = (@loaded['symbols'] || {}).merge(overrides.transform_keys(&:to_s).transform_values(&:to_s))
+      Antlers::Translations.load(@loaded.merge('symbols' => symbols))
+    end
+
+    # The file's own symbols by name before any overrides.
+    def symbols
+      (@loaded && @loaded['symbols']) || {}
     end
 
     def source_locale
