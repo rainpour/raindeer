@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.0.66
+
+### Added
+
+- `Translations.override_symbols` layers a hash of symbol overrides onto the loaded file's symbols and reloads, so an app can let its admins override a symbol like `:app_name` without naming the template engine. `Translations.symbols` gives the file's own symbols by name for showing them
+
+### Fixed
+
+- `Translations.load` clears the loaded symbols when the file is missing, so `Translations.symbols` and `override_symbols` don't see a file loaded earlier
+
 ## 1.0.65
 
 ### Changed
