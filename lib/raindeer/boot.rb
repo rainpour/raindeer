@@ -52,6 +52,7 @@ module Rain
       assets.build
       assets.watch if config.debug_mode
     end
+    Providers['rain.app'].watch if config.debug_mode && Providers.all.key?('rain.app')
 
     require 'lowloop'
     # The system pages' own requests go in a buffer of their own like interval ticks so they never push the app's out.
@@ -94,17 +95,13 @@ require 'antlers' # Adds antlers support to dirload.
 require 'dirload'
 dirload(File.expand_path('../system', __dir__))
 
-application_path = File.expand_path('app', Dir.pwd)
+require_relative '../app/app'
+app_path = File.expand_path('app', Dir.pwd)
 
-if Dir.exist?(application_path)
-  metadata = dirload(application_path)
-
-  if Dir.exist?(File.expand_path('pages', application_path))
-    Providers.define('rain.pages', eager: true) do
-      require_relative '../pages/pages'
-      Rain::Pages.new(metadata:)
-    end
-  end
+if Dir.exist?(app_path)
+  app = Rain::App.new(path: app_path)
+  app.load
+  Providers.define('rain.app') { app }
 end
 
 #################################################

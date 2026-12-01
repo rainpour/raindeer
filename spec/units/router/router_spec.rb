@@ -16,6 +16,18 @@ RSpec.describe Rain::Router do
     Observers::Keys.reset
   end
 
+  describe '#keep_routes' do
+    it 'forgets every route but the ones kept, like the app routes when it loads again' do
+      router.route '/system'
+      router.route '/about'
+
+      router.keep_routes(['/system'])
+
+      expect(router.routes.keys).to eq(['/system'])
+      expect(router.trie.root_path_node.nodes.keys).to eq(%w[s])
+    end
+  end
+
   describe '#route' do
     context 'with path' do
       it 'creates wildcard route' do

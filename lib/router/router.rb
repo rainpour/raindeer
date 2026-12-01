@@ -9,6 +9,7 @@ require_relative 'route'
 require_relative 'trie'
 require_relative '../translations/translations'
 require_relative 'events/sites'
+require_relative '../app/app'
 
 module Rain
   # Defines routes and routes requests to a matching route event.
@@ -42,6 +43,13 @@ module Rain
       @current_level.pop
     end
 
+    # Forgets every route but these paths, like the app's when it's loaded again, and keeps the rest in their order.
+    def keep_routes(paths)
+      @routes = @routes.slice(*paths)
+      @trie = Trie.new(handled_only: true)
+      @routes.each_value { |route| @trie.merge(route:) }
+    end
+
     # A route for each HTTP verb, like "put '/path'".
     VERBS.each do |verb|
       define_method(verb) do |path, &block|
@@ -50,19 +58,23 @@ module Rain
     end
 
     def request(event: RequestEvent)
-      site = Rain::Site.from_request(event.request)
-      locale = Rain::Locale.from_request(event.request, site:).language
+      App.serving { respond_in_context(request: event.request) }
+    end
+
+    private
+
+    def respond_in_context(request:)
+      site = Rain::Site.from_request(request)
+      locale = Rain::Locale.from_request(request, site:).language
 
       # Cached components are kept apart by site, as each links back to its own and can show other things.
       response_event = Antlers::ComponentCache.with_context(site.host) do
-        Antlers::Translations.with_locale(locale) { respond(request: event.request) }
+        Antlers::Translations.with_locale(locale) { respond(request:) }
       end
       language_headers(response: response_event.response, locale:) if response_event.is_a?(ResponseEvent)
 
       response_event
     end
-
-    private
 
     def language_headers(response:, locale:)
       return unless response
