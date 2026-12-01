@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.0
+
+### Added
+
+- While debugging, the app folder loads again when one of its files is saved, added or deleted. The framework and gems stay loaded. The app's classes go with the observers, routes and cached components they added, then the folder loads again. Requests and interval jobs wait for a reload under way, and an error is shown until the next save fixes it.
+
 ## 1.0.67
 
 ### Added
