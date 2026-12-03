@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- A visitor's chosen country, by their `country` cookie, as `Rain::REGION_COOKIE` names it. `Locale#region` is the site's region, or else the chosen country, or else the one Cloudflare found them in, or else their language's, like US for en-US.
+
 ## 1.1.0
 
 ### Added

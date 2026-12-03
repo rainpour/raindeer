@@ -82,6 +82,24 @@ RSpec.describe Rain::Site do
       expect(regions).to eq(['US', nil, nil])
     end
 
+    it "takes the country the visitor chose by their country cookie over Cloudflare's, but not over the site's" do
+      region = lambda do |host, cookie|
+        described_class.from_request(request(host, cookie:, cf_ipcountry: 'DE'), site: Rain::Site.from_request(request(host))).region
+      end
+
+      expect([region.call('sourdough.com', 'a=1; country=us'), region.call('sourdough.com.au', 'country=US'),
+              region.call('sourdough.com', 'country=XX'), region.call('sourdough.com', 'countries=US')]).to eq(%w[US AU DE DE])
+    end
+
+    it "takes the country of the visitor's language when nothing else places them" do
+      allow(Antlers::Translations).to receive(:locales).and_return(['en-US'])
+      site = Rain::Site.from_request(request('sourdough.com'))
+
+      regions = %w[en-US de].map { described_class.from_request(request('sourdough.com', accept_language: it), site:).region }
+
+      expect(regions).to eq(['US', nil])
+    end
+
     it 'reads a language header sent twice, in any case, without indexing every header' do
       allow(Antlers::Translations).to receive(:locales).and_return(['fr'])
       fields = Protocol::HTTP::Headers.new([%w[Host sourdough.com], %w[Accept-Language de], ['accept-language', 'fr;q=0.5']])
