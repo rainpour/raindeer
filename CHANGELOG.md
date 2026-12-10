@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.1
+
+### Added
+
+- `on '/path' do |event|` in a node responds with what the block returns. It's roughly 2x faster than `observe` as no node is made. Needs observers 1.2.0 and lownode 0.5.21
+
+### Changed
+
+- An observer's action is the one action it accepts, so `observe '/feedback' => :post` only calls `post` and events decide which actions are called
+
 ## 1.2.0
 
 ### Added
