@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.0
+
+### Added
+
+- Pipelines queued in the database. `MyPipeline[:gather, :send_report, **data]` queues a pipeline from anywhere, and one process runs it once however many share the database. A failed step retries the pipeline from its first step after 15 seconds, doubling up to an hour, for at most 10 attempts. A pipeline queued from an interval tick queues once per turn. `Rain::Pipelines.create_table` makes the `queue` table and `Rain::Pipelines.table =` names another one.
+
 ## 1.1.1
 
 ### Added
