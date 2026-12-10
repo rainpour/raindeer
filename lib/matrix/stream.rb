@@ -28,12 +28,9 @@ module Rain
       @show_cursor = Cursor.new
       @hide_cursor = Cursor.new
 
-      observe event_tree
-    end
-
-    # TODO: Use "on :branch do |event|" syntax.
-    def branch(event: Low::Events::BranchEvent) # rubocop:disable Lint/UnusedMethodArgument
-      redraw(cell_count: @inputs.count)
+      on event_tree => :branch do
+        redraw(cell_count: @inputs.count)
+      end
     end
 
     # Draw event names onto the current amount of cells in a stream, using cursors. Called when there's a new event.

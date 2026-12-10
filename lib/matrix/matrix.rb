@@ -53,13 +53,6 @@ module Rain
       render_streams(show_output:)
     end
 
-    # TODO: Introduce "on :new_event_tree do |event|" block construct in LowEvent for making event handlers more obvious.
-    # TODO: Observers should allow arbitrary params when triggering and observing.
-    def new_event_tree(event: Low::Events::EventTree)
-      stream = upsert_stream(event_tree: event)
-      stream.redraw(cell_count: @screen_size[:row_count])
-    end
-
     private
 
     def setup
@@ -67,7 +60,9 @@ module Rain
         upsert_stream(event_tree:)
       end
 
-      observe @event_pool
+      on @event_pool => :new_event_tree do |event_tree|
+        upsert_stream(event_tree:).redraw(cell_count: @screen_size[:row_count])
+      end
 
       true
     end
