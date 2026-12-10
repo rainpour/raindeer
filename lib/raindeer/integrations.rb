@@ -6,6 +6,7 @@ require_relative '../router/events/route_event'
 require_relative '../router/events/wildcard_event'
 require_relative '../translations/translations'
 require 'lowloop'
+require_relative '../pipelines/pipeline'
 
 class LowNode
   include Rain::HTTP
@@ -15,3 +16,6 @@ class LowNode
   # So a node can translate text it's given, like a title, with "Translations.translate(title)".
   Translations = Rain::Translations
 end
+
+# So an app can define steps to run later with "class OrderPipeline < Pipeline".
+Pipeline = Rain::Pipelines::Pipeline

@@ -40,5 +40,6 @@ end
 group :testing do
   gem 'protocol-http'
   gem 'rspec', '~> 3.0'
+  gem 'sqlite3'
   gem 'timecop'
 end
