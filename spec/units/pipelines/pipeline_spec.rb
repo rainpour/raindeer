@@ -91,6 +91,15 @@ RSpec.describe Rain::Pipelines::Pipeline do
     expect(queue.select_map(%i[pipeline unique_key])).to match([['SchedulePipeline', a_string_matching(/\A\h{64}\z/)]])
   end
 
+  it 'uses the table an app names' do
+    Rain::Pipelines.table = :pipeline_queue
+    LowData.database = Sequel.sqlite.tap { Rain::Pipelines.create_table(it) }
+    OrderPipeline[:check_stock]
+    expect([LowData.database[:pipeline_queue].count, LowData.database.table_exists?(:queue)]).to eq([1, false])
+  ensure
+    Rain::Pipelines.table = nil
+  end
+
   it 'only runs pipelines a queued row may name' do
     expect { Rain::Pipelines.pipeline_named('File') }.to raise_error(ArgumentError, '"File" isn\'t a pipeline')
   end

@@ -6,11 +6,17 @@ require 'lowdata'
 
 module Rain
   module Pipelines
-    TABLE = :queue
+    class << self
+      # The table pipelines wait in. An app with a queue table of its own sets another like "Rain::Pipelines.table = :jobs"
+      # before its migration and its app boot.
+      attr_writer :table
 
-    # Makes Raindeer's queue of pipelines in an app's migration like "up { Rain::Pipelines.create_table(self) }".
+      def table = @table || :queue
+    end
+
+    # Makes the table pipelines wait in from an app's migration like "up { Rain::Pipelines.create_table(self) }".
     def self.create_table(database)
-      database.create_table(TABLE) do
+      database.create_table(table) do
         primary_key :id
         String :pipeline, null: false
         String :steps, null: false
@@ -102,7 +108,7 @@ module Rain
               .where(Sequel.|({ locked_at: nil }, Sequel[:locked_at] < stale))
         end
 
-        def rows = database[TABLE]
+        def rows = database[Pipelines.table]
 
         def database
           LowData.database || raise(LowData::ConfigError, LowData::ConfigError::MISSING_DATABASE)
