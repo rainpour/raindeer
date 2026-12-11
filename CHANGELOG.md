@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Added
+
+- `iterations_per_second` under `switch:` in config.yaml keeps the dead man's switch calibrated as computers get faster. `rain switch speed` measures one core of this computer. The build says when the pool's puzzles were made for another speed
+
 ## 1.3.0
 
 ### Added

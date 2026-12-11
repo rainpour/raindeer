@@ -42,9 +42,14 @@ module Rain
         def next_puzzle(period:, step_length:)
           period_seconds = Switch.period_seconds(period)
           puzzle = PoolPuzzle.all.find { |each_puzzle| each_puzzle.complete? && each_puzzle.made_for?(period_seconds:, step_length:) }
-          raise SwitchError, "No #{period} puzzle is ready. Run \"rain switch fill --period #{period}\" first." unless puzzle
+          return puzzle if puzzle
 
-          puzzle
+          fill_command = "rain switch fill --period #{period}"
+          if PoolPuzzle.all.any? { |each_puzzle| each_puzzle.complete? && each_puzzle.period_seconds == period_seconds }
+            raise SwitchError, "The pool's #{period} puzzles were made for another iterations_per_second. Run \"#{fill_command}\" again."
+          end
+
+          raise SwitchError, "No #{period} puzzle is ready. Run \"#{fill_command}\" first."
         end
 
         def start_path(path)

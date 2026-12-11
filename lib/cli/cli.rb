@@ -26,15 +26,23 @@ module Rain
 
     line('switch fill') do |period: nil, count: '1'|
       summary { 'Makes puzzles for the dead man\'s switch in the background, like "--period 2w --count 3". A month by default.' }
-      execute { Switch.fill(period: switch_option(:period, period), count: Integer(count, 10)) }
+      execute do
+        Switch.fill(period: switch_option(:period, period), count: Integer(count, 10),
+                    iterations_per_second: switch_option(:iterations_per_second, nil))
+      end
     end
 
     line('switch build') do |period: nil, path: nil, host: nil|
       summary { 'Locks the secrets in "switch" behind a puzzle from the pool and writes its files to "public/switch".' }
       execute do
         Switch.build(application_path: Dir.pwd, period: switch_option(:period, period), path: switch_option(:path, path),
-                     host: switch_option(:host, host))
+                     host: switch_option(:host, host), iterations_per_second: switch_option(:iterations_per_second, nil))
       end
+    end
+
+    line('switch speed') do
+      summary { 'Shows how many iterations a second one core runs to calibrate "iterations_per_second" in the switch config.' }
+      execute { Switch.speed }
     end
 
     line('switch solve :link') do |link, output: 'switch-secrets'|

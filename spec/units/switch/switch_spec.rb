@@ -94,6 +94,14 @@ RSpec.describe Rain::Switch do
       expect { build_switch(period: '20s') }.to raise_error(Rain::Switch::SwitchError, /No 20s puzzle is ready/)
     end
 
+    it 'says when the pool was made for another speed' do
+      fill_pool
+
+      faster = timing.with(iterations_per_second: 2_000)
+      expect { Rain::Switch::Builder.build(application_path:, period: '10s', output:, timing: faster) }
+        .to raise_error(Rain::Switch::SwitchError, /made for another iterations_per_second/)
+    end
+
     it 'keeps no secret in plain text' do
       fill_pool
       build_switch
