@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Dead Man's Switch</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; color: #222; }
+    progress { width: 100%; height: 1.5rem; }
+    pre { white-space: pre-wrap; background: #f4f4f4; padding: 1rem; border-radius: 4px; }
+    .note { color: #666; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <h1>Dead Man's Switch</h1>
+  <p id="status">Loading…</p>
+  <progress id="progress" max="1" value="0"></progress>
+  <p class="note" id="detail"></p>
+  <p class="note">Keep this page open and visible to make progress. Safari can pause it in a background tab. Progress is saved in this browser so you can close it and come back. Building the site again resets the switch.</p>
+  <div id="secrets"></div>
+
+  <script id="start" type="application/json">START</script>
+
+  <script id="worker" type="text/plain">
+    // Runs PBKDF2 in chunks with the browser's native crypto. Each chunk's output is the next chunk's password.
+    const CHUNK_LENGTH = 1000000;
+    const salt = new TextEncoder().encode('raindeer-switch-step');
+    const hexToBytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
+    const bytesToHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    async function runChunk(hash, iterations) {
+      const key = await crypto.subtle.importKey('raw', hash, 'PBKDF2', false, ['deriveBits']);
+      return new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, key, 256));
+    }
+
+    onmessage = async ({ data }) => {
+      let hash = hexToBytes(data.hash);
+      let done = data.done;
+      while (done < data.length) {
+        const iterations = Math.min(CHUNK_LENGTH, data.length - done);
+        hash = await runChunk(hash, iterations);
+        done += iterations;
+        postMessage({ done, hash: bytesToHex(hash), finished: done === data.length });
+      }
+    };
+  </script>
+
+  <script>
+    const statusText = document.getElementById('status');
+    const detailText = document.getElementById('detail');
+    const progressBar = document.getElementById('progress');
+
+    const hexToBytes = (hex) => Uint8Array.from(hex.match(/../g), (pair) => parseInt(pair, 16));
+    const bytesToHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+
+    async function labelHash(label, bytes) {
+      const prefix = new TextEncoder().encode(`raindeer-switch-${label}`);
+      const message = new Uint8Array(prefix.length + bytes.length);
+      message.set(prefix);
+      message.set(bytes, prefix.length);
+      return new Uint8Array(await crypto.subtle.digest('SHA-256', message));
+    }
+
+    async function fetchStep(stepEnd) {
+      const name = bytesToHex((await labelHash('name', stepEnd)).slice(0, 16));
+      let response = await fetch(new URL(`steps/${name}.txt`, location.href));
+      // A step that hasn't opened yet says how long to wait for it.
+      while (response.status === 429) {
+        const wait = Number(response.headers.get('retry-after'));
+        statusText.textContent = `Ahead of schedule. The next step opens in ${formatDuration(wait)}.`;
+        await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+        statusText.textContent = 'Unlocking…';
+        response = await fetch(new URL(`steps/${name}.txt`, location.href));
+      }
+      if (response.status === 404) throw new Error('reset');
+      if (!response.ok) throw new Error(`Could not load the next step: ${response.status}`);
+      return response.text();
+    }
+
+    function formatDuration(seconds) {
+      if (seconds >= 86400) return `${(seconds / 86400).toFixed(1)} days`;
+      if (seconds >= 3600) return `${(seconds / 3600).toFixed(1)} hours`;
+      if (seconds <= 60) return 'a minute';
+      return `${Math.ceil(seconds / 60)} minutes`;
+    }
+
+    function hashStep(worker, length, progress, onProgress) {
+      return new Promise((resolve) => {
+        worker.onmessage = ({ data }) => {
+          onProgress(data);
+          if (data.finished) resolve(hexToBytes(data.hash));
+        };
+        worker.postMessage({ hash: progress.hash, done: progress.done, length });
+      });
+    }
+
+    async function showSecrets(stepEnd, contents) {
+      const locked = JSON.parse(contents);
+      const key = await crypto.subtle.importKey('raw', await labelHash('key', stepEnd), 'AES-GCM', false, ['decrypt']);
+      const data = Uint8Array.from(atob(locked.data), (character) => character.charCodeAt(0));
+      const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: hexToBytes(locked.iv) }, key, data);
+      const secrets = JSON.parse(new TextDecoder().decode(plain));
+      const list = document.getElementById('secrets');
+
+      for (const secret of secrets) {
+        const bytes = Uint8Array.from(atob(secret.data), (character) => character.charCodeAt(0));
+        const heading = document.createElement('h2');
+        const link = document.createElement('a');
+        link.textContent = secret.name;
+        link.download = secret.name.split('/').pop();
+        link.href = URL.createObjectURL(new Blob([bytes]));
+        heading.append(link);
+        list.append(heading);
+
+        try {
+          const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+          const pre = document.createElement('pre');
+          pre.textContent = text;
+          list.append(pre);
+        } catch {
+          // Files that aren't text are only offered as downloads.
+        }
+      }
+    }
+
+    // Keeps the computer awake while the page is visible.
+    async function keepAwake() {
+      if (document.visibilityState === 'visible') await navigator.wakeLock?.request('screen').catch(() => {});
+    }
+
+    async function solve() {
+      const start = JSON.parse(document.getElementById('start').textContent);
+      const storageKey = `raindeer-switch:${start.start}`;
+      const total = start.step_count * start.step_length;
+      let progress = JSON.parse(localStorage.getItem(storageKey)) || { stepIndex: 0, hash: start.start, done: 0 };
+      const worker = new Worker(URL.createObjectURL(new Blob([document.getElementById('worker').textContent])));
+      let rateStarted = { at: Date.now(), iterations: progress.stepIndex * start.step_length + progress.done };
+
+      statusText.textContent = 'Unlocking…';
+      keepAwake();
+      document.addEventListener('visibilitychange', keepAwake);
+      while (true) {
+        const stepEnd = await hashStep(worker, start.step_length, progress, (update) => {
+          progress = { ...progress, hash: update.hash, done: update.done };
+          localStorage.setItem(storageKey, JSON.stringify(progress));
+
+          const iterations = progress.stepIndex * start.step_length + progress.done;
+          const rate = (iterations - rateStarted.iterations) / ((Date.now() - rateStarted.at) / 1000);
+          progressBar.value = iterations / total;
+          detailText.textContent = `Step ${progress.stepIndex + 1} of ${start.step_count}.`;
+          if (rate > 0) detailText.textContent += ` About ${formatDuration((total - iterations) / rate)} left in this browser.`;
+        });
+
+        const contents = await fetchStep(stepEnd);
+        if (progress.stepIndex + 1 === start.step_count) {
+          await showSecrets(stepEnd, contents);
+          localStorage.removeItem(storageKey);
+          progressBar.value = 1;
+          statusText.textContent = 'Unlocked.';
+          detailText.textContent = '';
+          return;
+        }
+
+        const mask = await labelHash('next', stepEnd);
+        const nextStart = hexToBytes(contents.trim()).map((byte, index) => byte ^ mask[index]);
+        progress = { stepIndex: progress.stepIndex + 1, hash: bytesToHex(nextStart), done: 0 };
+        localStorage.setItem(storageKey, JSON.stringify(progress));
+      }
+    }
+
+    solve().catch((error) => {
+      if (error.message === 'reset') {
+        Object.keys(localStorage).filter((key) => key.startsWith('raindeer-switch:')).forEach((key) => localStorage.removeItem(key));
+        statusText.textContent = 'This switch was reset by its owner, so this chain has ended. Reload to start the new one.';
+      } else {
+        statusText.textContent = `Something went wrong: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
